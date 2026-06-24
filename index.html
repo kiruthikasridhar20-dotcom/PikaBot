@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pika — Generative AI Virtual Assistant</title>
+    
+    <!-- Google Fonts: Inter for UI, Outfit for Headings and Brand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons for clean, modern iconography -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Marked.js for robust markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <!-- PrismJS for code highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Ambient Aurora Glow Background -->
+    <div class="bg-glow-container">
+        <div class="glow-blob glow-purple"></div>
+        <div class="glow-blob glow-indigo"></div>
+        <div class="glow-blob glow-blue"></div>
+        <div class="glow-blob glow-cyan"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-wrapper">
+                    <div class="logo-icon">
+                        <i data-lucide="zap" class="lightning-icon"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Pika</h1>
+                        <span class="version-badge">Gen AI v1.0</span>
+                    </div>
+                </div>
+                <button class="toggle-sidebar-mobile-btn" id="close-sidebar-mobile-btn">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <button class="new-chat-btn" id="new-chat-btn">
+                <i data-lucide="plus"></i>
+                <span>New Conversation</span>
+            </button>
+
+            <!-- Chat History List -->
+            <div class="chat-history">
+                <div class="history-section-title">Recent Conversations</div>
+                <ul class="chat-list" id="chat-history-list">
+                    <!-- Dynamic chat list items populated by JS -->
+                </ul>
+            </div>
+
+            <!-- Sidebar Footer Settings -->
+            <div class="sidebar-footer">
+                <button class="footer-btn" id="open-settings-btn">
+                    <i data-lucide="settings"></i>
+                    <span>API Configuration</span>
+                </button>
+                <button class="footer-btn danger" id="clear-all-btn">
+                    <i data-lucide="trash-2"></i>
+                    <span>Clear All Chats</span>
+                </button>
+                
+                <div class="api-status-card" id="api-status-card">
+                    <div class="status-indicator error" id="api-status-indicator"></div>
+                    <span class="status-text" id="api-status-text">API Key Missing</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="main-content">
+            <!-- Mobile Navigation Bar -->
+            <header class="mobile-header">
+                <button class="menu-btn" id="open-sidebar-mobile-btn">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="mobile-title">Pika Gen AI</div>
+                <button class="mobile-settings-btn" id="mobile-settings-btn">
+                    <i data-lucide="settings"></i>
+                </button>
+            </header>
+
+            <!-- Chat Header (Desktop) -->
+            <header class="chat-header">
+                <div class="chat-title-container">
+                    <i data-lucide="message-square" class="header-chat-icon"></i>
+                    <div class="chat-title-info">
+                        <input type="text" id="active-chat-title" class="active-chat-title-input" value="New Conversation" placeholder="Unnamed Chat">
+                        <span class="chat-subtitle" id="chat-subtitle">Active Session</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <div class="api-badge" id="header-api-badge">
+                        <i data-lucide="shield-alert" class="badge-icon"></i>
+                        <span id="header-api-status">Configure API Key</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Messages Window -->
+            <div class="chat-messages-container" id="chat-messages-container">
+                <!-- Welcome Dashboard (shown when no messages exist) -->
+                <div class="welcome-dashboard" id="welcome-dashboard">
+                    <div class="welcome-greeting-card">
+                        <div class="avatar-large">
+                            <i data-lucide="zap"></i>
+                        </div>
+                        <h2>Hi there! 👋 I'm Pika, your personal AI virtual assistant.</h2>
+                        <p class="greeting-lead">
+                            I'm here to help you with questions, writing, emails, resumes, study support, content creation, and much more — all in real time. What can I help you with today? ✨
+                        </p>
+                    </div>
+
+                    <!-- Core Capabilities section -->
+                    <div class="dashboard-section">
+                        <h3 class="section-title"><i data-lucide="sparkles"></i> What Pika Can Do</h3>
+                        <div class="capabilities-grid">
+                            <div class="capability-card">
+                                <div class="cap-icon-box orange"><i data-lucide="help-circle"></i></div>
+                                <h4>Answer Questions</h4>
+                                <p>General knowledge, guides, explanations using simple analogies.</p>
+                            </div>
+                            <div class="capability-card">
+                                <div class="cap-icon-box purple"><i data-lucide="graduation-cap"></i></div>
+                                <h4>Student Assistance</h4>
+                                <p>Concepts, homework prep, study plans, revision flashcards.</p>
+                            </div>
+                            <div class="capability-card">
+                                <div class="cap-icon-box blue"><i data-lucide="pen-tool"></i></div>
+                                <h4>Content Writing</h4>
+                                <p>Blogs, captions, stories, scripts, summaries, and reports.</p>
+                            </div>
+                            <div class="capability-card">
+                                <div class="cap-icon-box green"><i data-lucide="mail"></i></div>
+                                <h4>Email Writing</h4>
+                                <p>Professional, casual, apology, cold emails & follow-ups.</p>
+                            </div>
+                            <div class="capability-card">
+                                <div class="cap-icon-box indigo"><i data-lucide="briefcase"></i></div>
+                                <h4>Career Support</h4>
+                                <p>ATS-friendly resumes, objectives, cover letters, and LinkedIn bios.</p>
+                            </div>
+                            <div class="capability-card">
+                                <div class="cap-icon-box amber"><i data-lucide="calendar"></i></div>
+                                <h4>Daily Productivity</h4>
+                                <p>Day schedules, task breakdown, time management & focus tricks.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Start Examples section -->
+                    <div class="dashboard-section">
+                        <h3 class="section-title"><i data-lucide="rocket"></i> Try a Quick Task</h3>
+                        <div class="examples-grid">
+                            <div class="example-card" data-prompt="Explain quantum computing simply">
+                                <div class="example-desc">"Explain quantum computing simply"</div>
+                                <span class="example-tag">Answer Questions</span>
+                            </div>
+                            <div class="example-card" data-prompt="Write an email to reschedule a meeting">
+                                <div class="example-desc">"Write an email to reschedule a meeting"</div>
+                                <span class="example-tag">Email Writing</span>
+                            </div>
+                            <div class="example-card" data-prompt="Resume summary for a fresher engineer">
+                                <div class="example-desc">"Resume summary for a fresher engineer"</div>
+                                <span class="example-tag">Career Support</span>
+                            </div>
+                            <div class="example-card" data-prompt="Make a study plan for 3 exams next week">
+                                <div class="example-desc">"Make a study plan for 3 exams next week"</div>
+                                <span class="example-tag">Student Support</span>
+                            </div>
+                            <div class="example-card" data-prompt="Write a caption about morning routines">
+                                <div class="example-desc">"Write a caption about morning routines"</div>
+                                <span class="example-tag">Content Writing</span>
+                            </div>
+                            <div class="example-card" data-prompt="I feel overwhelmed with work">
+                                <div class="example-desc">"I feel overwhelmed with work"</div>
+                                <span class="example-tag">Productivity</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Message Thread -->
+                <div class="message-thread" id="message-thread" style="display: none;">
+                    <!-- Messages will be injected here by app.js -->
+                </div>
+            </div>
+
+            <!-- Quick Action refinement pills (Make shorter, etc) -->
+            <div class="quick-refinements-bar" id="quick-refinements-bar" style="display: none;">
+                <button class="refinement-pill" data-edit="make it shorter">
+                    <i data-lucide="scissors"></i> Make it shorter
+                </button>
+                <button class="refinement-pill" data-edit="make it longer and more detailed">
+                    <i data-lucide="align-left"></i> Expand details
+                </button>
+                <button class="refinement-pill" data-edit="change the tone to professional and formal">
+                    <i data-lucide="shield"></i> Formal tone
+                </button>
+                <button class="refinement-pill" data-edit="change the tone to warm, simple and student-friendly">
+                    <i data-lucide="sparkles"></i> Educational tone
+                </button>
+            </div>
+
+            <!-- Chat Input Controls -->
+            <footer class="chat-input-wrapper">
+                <div class="chat-input-container">
+                    <textarea id="chat-input" rows="1" placeholder="Ask Pika anything... (Press Enter to send, Shift+Enter for new line)" autocomplete="off"></textarea>
+                    
+                    <div class="input-actions">
+                        <div class="char-counter" id="char-counter">0 / 4000</div>
+                        <button class="send-btn" id="send-btn" aria-label="Send message">
+                            <i data-lucide="send"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="disclaimer-text">
+                    PIKA Gen AI · Light Theme · v1.0 · Designed for students, professionals & creators
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- API Configuration Modal -->
+    <div class="modal-overlay" id="settings-modal" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title-wrapper">
+                    <i data-lucide="settings" class="modal-header-icon"></i>
+                    <h3>API Settings Configuration</h3>
+                </div>
+                <button class="close-modal-btn" id="close-settings-btn">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="settings-group">
+                    <label for="settings-api-key">Gemini API Key</label>
+                    <div class="input-password-wrapper">
+                        <input type="password" id="settings-api-key" placeholder="AIzaSy...">
+                        <button class="toggle-password-btn" id="toggle-api-key-visibility">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                    <p class="input-help">
+                        Get a free Gemini API key from <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio <i data-lucide="external-link" style="width:12px; height:12px; display:inline-block;"></i></a>.
+                        Your key is saved locally in your browser storage and never sent elsewhere.
+                    </p>
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-group half">
+                        <label for="settings-temperature">
+                            Temperature: <span id="temp-val">0.8</span>
+                        </label>
+                        <input type="range" id="settings-temperature" min="0.0" max="1.5" step="0.05" value="0.8">
+                        <div class="range-labels">
+                            <span>Precise (0.0)</span>
+                            <span>Creative (1.5)</span>
+                        </div>
+                    </div>
+
+                    <div class="settings-group half">
+                        <label for="settings-max-tokens">
+                            Max Tokens: <span id="tokens-val">1500</span>
+                        </label>
+                        <input type="range" id="settings-max-tokens" min="100" max="4000" step="50" value="1500">
+                        <div class="range-labels">
+                            <span>Short (100)</span>
+                            <span>Long (4000)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <label>System Instructions (Pika Core Prompt)</label>
+                    <textarea class="system-prompt-textarea" id="settings-system-prompt" readonly></textarea>
+                    <p class="input-help">This core instruction defines Pika's identity, rules, and style. Read-only to guarantee behavior integrity.</p>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn secondary-btn" id="reset-settings-btn">Reset Defaults</button>
+                <div class="footer-actions-right">
+                    <button class="btn secondary-btn" id="cancel-settings-btn">Cancel</button>
+                    <button class="btn primary-btn" id="save-settings-btn">Save Configurations</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
